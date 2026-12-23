@@ -243,9 +243,15 @@ const D={C1:rows(C1),C2:rows(C2),'مفردات':rows(V),'تعبيرات وأمث
 let tab='C1';
 const paid=()=>{try{return localStorage.getItem('korean_premium')==='1'}catch(e){return false}};
 function say(t){const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';speechSynthesis.speak(u)}
+const player=new Audio();let turn=0;
 function playAudio(id,t){
- let done=false;const fb=()=>{if(!done){done=true;say(t)}};
- const a=new Audio('audio/premium/'+id+'.wav');a.onerror=fb;a.play().catch(fb);
+ const me=++turn;let done=false;
+ const fb=()=>{if(!done&&me===turn){done=true;say(t)}};
+ player.pause();
+ if(window.speechSynthesis)speechSynthesis.cancel();
+ player.onerror=fb;
+ player.src='audio/premium/'+id+'.wav';
+ player.play().catch(fb);
 }
 function buy(){
  if(window.AppInventor)window.AppInventor.setWebViewString('buy_premium:'+Date.now());
